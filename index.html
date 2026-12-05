@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flour sack · Brush pen study</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:0; background:#f8f5ee; color:#26251e; font-family:"Source Sans 3",system-ui,sans-serif}
+  main {max-width:980px; margin:auto; padding:32px 24px 40px}
+  h1,h2 {margin:0; font-family:"Baskervville",Georgia,serif; font-weight:normal}
+  h1 {font-size:clamp(2rem,5vw,3.3rem); letter-spacing:-.045em}
+  header p {margin:.55rem 0 1.6rem; max-width:70ch; line-height:1.5}
+  section {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
+  article {background:#fffdf7; border:1px solid #d6d1c5; padding:16px 18px 13px; border-radius:5px}
+  h2 {font-size:1.44rem}
+  svg {display:block; width:100%; height:auto}
+  .controls {display:flex; align-items:center; gap:12px}
+  button {border:1px solid #c1b9a8; color:#28251c; padding:6px 10px; border-radius:4px; background:#f7f3e9; cursor:pointer; font:inherit; font-size:.85rem}
+  input {accent-color:#795434; min-width:0; flex:1; cursor:pointer}
+  small {min-height:1.4em; display:block; margin:8px 0 0; color:#655d4c}
+  @media(max-width:650px){section{grid-template-columns:1fr}main{padding:22px 14px}article{padding:14px}}
+</style>
+<main>
+  <header><h1>Two strokes for a flour sack</h1><p>Start both strokes at the upper-left corner. Sweep over the crown and down the right side. Lift, then return to draw the left side and belly. Press where the flour meets the floor.</p></header>
+  <section aria-label="Four brush pen poses"></section>
+</main>
+<script>
+const studies = [
+  {
+    name:"Settle", note:"Spread the pressure across the resting belly.",
+    strokes:[
+      "M151 42 C160 43 173 63 193 67 C210 71 222 65 235 60 C242 57 249 54 251 55 Q253 59 245 71 C237 86 241 111 246 130 C253 154 265 173 267 192 C270 207 264 223 260 229 Q259 234 272 245",
+      "M151 42 Q144 42 148 61 C154 83 144 107 137 126 C128 147 109 168 108 193 C107 208 111 221 107 229 Q105 236 96 241 Q92 245 103 245 Q111 245 119 242 C143 247 155 251 184 251 C210 251 229 249 244 246 Q255 244 263 246 Q269 246 272 245"
+    ],pressure:[[.65,2.4,3.4,.9],[.8,3.6,5.8,.55]]
+  },
+  {
+    name:"Flinch", note:"Fold the left corner down and press along the wide base.",
+    strokes:[
+      "M100 160 C95 159 107 131 123 123 C145 111 168 127 189 129 C204 131 220 125 231 118 C240 111 248 109 251 113 Q252 116 245 121 C239 140 255 153 273 169 C292 185 305 206 308 221 Q309 230 320 239 Q324 243 323 245",
+      "M100 160 Q108 165 124 147 C117 163 96 176 88 192 C77 212 92 218 88 228 Q87 233 76 241 Q72 245 81 245 L99 243 C120 246 146 250 183 250 C220 251 253 249 281 246 Q294 244 304 246 Q318 248 323 245"
+    ],pressure:[[.7,2.3,3.35,.95],[.8,3.3,6.3,.45]]
+  },
+  {
+    name:"Peek right", note:"Taper the lifted rear corner. Load the front half of the belly.",
+    strokes:[
+      "M186 87 Q176 84 189 79 Q199 74 211 79 C231 84 247 80 269 68 C281 61 293 54 303 55 Q312 56 301 64 Q294 70 291 82 C287 99 283 122 276 143 C270 160 257 170 256 186 Q256 193 258 197 C260 210 249 225 244 231 Q243 236 253 244",
+      "M186 87 C183 102 165 116 144 129 C111 151 90 178 78 203 C74 211 70 219 62 225 Q56 231 64 229 Q72 226 80 227 C100 230 119 242 144 247 C163 251 189 251 208 249 C220 248 229 245 235 244 Q247 247 253 244"
+    ],pressure:[[.8,2.2,3.55,.75],[.55,2.7,6.0,.55]]
+  },
+  {
+    name:"Test the puddle", note:"Keep the ink weight on the dry side. Leave air above the water.",
+    strokes:[
+      "M131 50 Q127 37 138 38 Q147 38 155 52 C172 72 203 94 230 103 C242 107 253 103 258 109 Q263 115 258 123 Q254 123 252 118 C243 129 242 148 246 161 C253 184 274 199 289 211 C301 221 308 231 314 237",
+      "M131 50 Q137 58 134 69 C125 95 108 113 95 133 C74 163 71 184 79 207 C82 216 80 224 75 229 Q70 235 66 239 Q63 245 72 245 Q84 245 91 242 C122 249 147 251 174 248 C205 245 230 233 254 227 C279 219 301 225 314 237",
+      "M310 246 C315 243 325 245 334 243 C347 240 359 241 366 244 C372 248 357 249 350 249 C337 251 322 247 312 248"
+    ],pressure:[[.75,2.3,2.8,.45],[.8,3.7,6,.3],[.3,.95,1.1,.3]]
+  }
+];
+const svgNS="http://www.w3.org/2000/svg";
+function makeSVG(tag){return document.createElementNS(svgNS,tag)}
+function ribbon(samples, fraction){
+  if(fraction<=0) return "";
+  const at=fraction*(samples.length-1), index=Math.floor(at), spine=samples.slice(0,index+1);
+  if(index<samples.length-1){
+    const a=samples[index], b=samples[index+1], mix=at-index;
+    spine.push(a.map((v,i)=>v+(b[i]-v)*mix));
+  }
+  const left=[], right=[];
+  for(const [x,y,dx,dy,r] of spine){
+    left.push((x-dy*r).toFixed(2)+","+(y+dx*r).toFixed(2));
+    right.push((x+dy*r).toFixed(2)+","+(y-dx*r).toFixed(2));
+  }
+  return "M"+left.concat(right.reverse()).join(" L")+" Z";
+}
+function makeSamples(svg,curve,widths,stroke,name){
+  const guide=makeSVG("path"); guide.setAttribute("d",curve); guide.setAttribute("fill","none"); svg.append(guide);
+  const len=guide.getTotalLength(), count=Math.ceil(len/.9);
+  const contact=name==="Test the puddle"?.60:name==="Peek right"?.83:.73;
+  const stops=stroke===1?[[0,widths[0]],[.23,widths[1]],[.48,widths[1]*.42],[contact,widths[2]],[1,widths[3]]]:
+    [[0,widths[0]],[.26,widths[1]],[.45,widths[1]*.5],[.77,widths[2]],[1,widths[3]]];
+  const samples=[];
+  for(let i=0;i<=count;i++){
+    const t=i/count, d=t*len, p=guide.getPointAtLength(d);
+    const before=guide.getPointAtLength(Math.max(0,d-.45)), after=guide.getPointAtLength(Math.min(len,d+.45));
+    const dx=after.x-before.x,dy=after.y-before.y, norm=Math.hypot(dx,dy)||1;
+    const next=stops.findIndex((stop,k)=>k>0 && t<=stop[0]), a=stops[next-1],b=stops[next];
+    const u=(t-a[0])/(b[0]-a[0]), smooth=u*u*(3-2*u), w=a[1]+(b[1]-a[1])*smooth;
+    samples.push([p.x,p.y,dx/norm,dy/norm,w/2]);
+  }
+  guide.remove(); return samples;
+}
+for (const study of studies){
+  const card=document.createElement("article"), title=document.createElement("h2"); title.textContent=study.name;
+  const svg=makeSVG("svg");svg.setAttribute("viewBox","40 16 350 252");svg.setAttribute("role","img");svg.setAttribute("aria-label",study.name+" brush pen drawing");
+  const controls=document.createElement("div");controls.className="controls";
+  const play=document.createElement("button");play.textContent="Replay";play.setAttribute("aria-label","Replay "+study.name);
+  const scrub=document.createElement("input");scrub.type="range";scrub.min=0;scrub.max=1000;scrub.value=1000;scrub.setAttribute("aria-label","Stroke progress for "+study.name);
+  const status=document.createElement("small");controls.append(play,scrub);card.append(title,svg,controls,status);document.querySelector("section").append(card);
+  const inks=study.strokes.map((curve,i)=>{
+    const samples=makeSamples(svg,curve,study.pressure[i],i,study.name), ink=makeSVG("path");
+    ink.setAttribute("fill","#28251f");svg.append(ink);return {samples,ink};
+  });
+  const lengths=inks.map(({samples})=>samples.length), gap=52, total=lengths.reduce((a,b)=>a+b,0)+(inks.length-1)*gap;
+  let frame=0;
+  function draw(fraction){
+    let remaining=fraction*total, label="Place the nib at the upper-left corner.";
+    inks.forEach(({samples,ink},i)=>{
+      const amount=Math.max(0,Math.min(1,remaining/lengths[i]));
+      ink.setAttribute("d",ribbon(samples,amount));
+      if(remaining>=0 && remaining<=lengths[i]) label=["1 · Across the crown and down the right side.","2 · Down the left side and under the belly.","3 · Skim the waterline with the tip."][i];
+      else if(remaining>lengths[i] && remaining<lengths[i]+gap) label=i===0?"Lift and return to the upper-left corner.":"Lift and move to the puddle.";
+      remaining-=lengths[i]+gap;
+    });
+    status.textContent=fraction>=1?study.note:label;scrub.value=Math.round(fraction*1000);
+  }
+  scrub.addEventListener("input",()=>{cancelAnimationFrame(frame);draw(Number(scrub.value)/1000)});
+  play.addEventListener("click",()=>{
+    cancelAnimationFrame(frame);const start=performance.now(), duration=total*6;
+    function tick(now){const v=Math.min(1,(now-start)/duration);draw(v);if(v<1)frame=requestAnimationFrame(tick)}
+    draw(0);frame=requestAnimationFrame(tick);
+  });
+  draw(1);
+}
+</script>
+</html>

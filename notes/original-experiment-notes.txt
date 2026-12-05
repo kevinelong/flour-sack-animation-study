@@ -1,0 +1,134 @@
+Best so far: the sack-fixed prompt. It's the only one that fixed three separate failures at once, on both seeds, first try, with nothing composited in afterwards:
+
+```
+flat 2D retro comic illustration, halftone dot shading, thick black ink outlines, bold flat
+colours on cream paper: a burlap sack mascot with exactly one body and exactly four limbs, the
+body is a single fat burlap sack standing upright, full and heavy, its top gathered and tied
+shut with twine with the fabric folded over and stitched closed, a stitched black smile and two
+stitched black button eyes on the front of the sack, two short arms growing from the upper
+corners and two short legs growing from the lower corners, each arm ending in a small mitten
+hand, soft shadow under the feet, full body, centred
+```
+
+Why it wins over the others: prompt21/prompt29 had already failed the seal and the limb count; this landed all of it, plus the medium, without a single re-roll.
+
+The ranking, by what each actually achieved
+
+┌──────┬───────────────────────┬────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ rank │ prompt                │ evidence                                                                                           │
+├──────┼───────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 1    │ sack-fixed            │ 3 fixes, 2/2 seeds, no re-roll (sack-before-after.png)                                             │
+├──────┼───────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 2    │ family A v3           │ the workhorse: 6 logged frames, deterministic to the pixel, reused as the human-capability control │
+├──────┼───────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 3    │ M-top flour-sack base │ produced two standing corners and no head after two metaphor attempts failed (sack-pose-sheet.png) │
+├──────┼───────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 4    │ E (pool table)        │ the counting fix — 15 balls from structure, held at cfg 1 and cfg 2                                │
+├──────┼───────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 5    │ led-i bulb            │ best bulb likeness; lost only the legs, which the model would never give                           │
+└──────┴───────────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+But the best artifact isn't any single prompt — it's the three-move recipe behind both #1 and #3:
+
+1. Medium artefacts first — ink outlines, halftone, printed panel before the subject.
+2. Enumerate what must be counted — exactly one body and exactly four limbs, five rows of one, two, three, four and five.
+3. Name fasteners and contours positively — pinned at both shoulders and belted, tied shut with twine with the fabric folded over, an M with two peaks and a valley.
+
+Every prompt that succeeded this session does those three things; every one that failed was missing at least one. That's recorded in NOTES.md §4.3–4.5 and §4.12 — and it's why the
+four negations tried (no white sclera, no screw threads, no toe box, no row) all lost.
+
+Want me to fold that recipe into a short reusable prompt template at the top of PROMPTS.md, so the next character starts from it instead of rediscovering it?
+
+2026-12-04 13:08:40  Δ 9.7s  ⤵️ 208  ⤴️ 655  💾 438K  ⏱️ 1.9s  ⚡ 144.1/s
+
+
+ what improvements are you considering
+
+
+They ask what improvements I'm considering. This is a planning/opinion question — answer concretely, ranked, with cost and expected value, grounded in the record. Avoid vague.
+Should I be brief? Provide a ranked backlog with rationale and estimated cost. Also mention risks/tradeoffs and what I'd NOT do.
+
+Improvements I'm actually considering, from the record:
+
+1. A prompt template at the top of PROMPTS.md (the 3-move recipe) — I just offered. Cost: minutes. Value: every new character starts ahead.
+2. Sack limbs: hands and feet. Two routes: (a) prompt "small round mitten hand / flat oval foot", (b) draw with a generalized limb compositor. Evidence: bulb legs failed by prompt,
+   so expectation: partly works. Cheapest test: one prompt variant on both seeds (~20s).
+3. Burlap weave: "visible burlap weave, coarse threads" — untried wording. Cheap, high chance.
+4. Bulb base skirt: "wide flaring skirt base like a bulb holder" — the biggest remaining render-side mismatch on the bulb, per the side-by-side. Cheap test (~10s + composite +
+   sheet).
+5. Eye wires with terminals on the bulb: "a thin wire from each eye ending in a small round terminal" — test at cfg1.
+6. Generalize composite_legs.py → composite_limbs.py: currently hardwired to two legs and a red-ring contour. For the sack (4 limbs on a soft body) and for arms. Risk:
+   over-engineering; only worth it if limb drawing will be used more than once more.
+7. A repo-level convenience: a single tools/sheet.py to build comparison sheets instead of ad-hoc heredocs each time (I've written 8 one-off sheet scripts this session — real
+   duplication). This is the strongest engineering improvement: consolidate.
+8. Prompt-variant sweep harness: e.g. --variants file.txt to render N prompt variants at one seed and tile automatically, with a log line each. Would have halved the manual work on
+   sack/bulb.
+9. cfg2 for D permanently — but that's a decision, not code.
+10. Determinism guard in render.py: record pixel hash in sidecar so a re-render can be verified automatically (currently I compute ad hoc). Small, useful.
+11. Sidecar schema drift: renderer writes sorted keys without id; indexer adds id. Could adopt id in renderer? No — indexer owns it; but recording that in NOTES is enough.
+12. Not doing: family F for the bulb (premature), more cfg sweeps (already settled), more iterations on twist (diminishing).
+
+Rank by value/cost:
+- #7 sheet.py (kills real duplication)
+- #10 pixel hash in sidecar (one-line, gives verification for free)
+- #1 template (docs, cheap)
+- #3 weave, #4 skirt, #5 eye wires (prompt tests, cheap)
+- #2 sack hands/feet
+- #6 generalize compositor (only if used again)
+- #8 variants harness (nice but bigger)
+
+Present as a table with cost/expected value, then say what I'd do first and what I'd skip. Terse.
+
+No tool calls needed. Keep it concrete.
+
+Ranked by value per unit of work, from what the record actually shows.
+
+Engineering — removes duplication I created this session
+
+┌───┬─────────────────────────────────────────────┬───────┬────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ # │ change                                      │ cost  │ why                                                                                                                    │
+├───┼─────────────────────────────────────────────┼───────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 1 │ tools/sheet.py — one sheet builder (--grid  │ ~30   │ I hand-wrote eight ad-hoc tiling heredocs this session (contact sheet, cfg sweeps, led attempts, capability, ref-vs,   │
+│   │ 3x2 --labels --tile)                        │ min   │ sack before/after, pose sheet). Same code, eight times, each one a chance to get labels or scaling wrong               │
+├───┼─────────────────────────────────────────────┼───────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 2 │ pixel hash in every sidecar                 │ 5 min │ determinism is checked by hand right now (f93a5365…, e8fec203…). Storing it at write time makes "did this change?" a   │
+│   │                                             │       │ field comparison, not a re-derivation                                                                                  │
+├───┼─────────────────────────────────────────────┼───────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 3 │ --variants prompts.txt — render N wordings  │ ~1 h  │ the bulb and sack work was 4–6 manual runs per question; this would have made each one invocation                      │
+│   │ at one seed, tile, log each                 │       │                                                                                                                        │
+└───┴─────────────────────────────────────────────┴───────┴────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Prompt — cheap tests with a known-reasoned expectation
+
+┌───┬───────────────────────────────────────────────────────────────────────┬────────────────────────────────────────────────────────────────────────┐
+│ # │ test                                                                  │ expected                                                               │
+├───┼───────────────────────────────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────────┤
+│ 4 │ visible burlap weave, coarse threads on the sack                      │ high — the artefact rule has never failed when applied to texture      │
+├───┼───────────────────────────────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────────┤
+│ 5 │ sack hands/feet: a small round mitten hand, a flat oval foot          │ medium — the bulb showed limbs length resists, but termination may not │
+├───┼───────────────────────────────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────────┤
+│ 6 │ bulb base: wide flaring skirt base like a bulb holder                 │ medium-high — closes the largest gap in ref-vs-composite.png           │
+├───┼───────────────────────────────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────────┤
+│ 7 │ bulb eyes: a thin wire from each eye ending in a small round terminal │ medium — the wire worked, the terminals are unasked-for detail         │
+└───┴───────────────────────────────────────────────────────────────────────┴────────────────────────────────────────────────────────────────────────┘
+
+Docs
+
+┌───┬────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬────────┐
+│ # │ change                                                                                                         │ cost   │
+├───┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼────────┤
+│ 8 │ the three-move recipe as a template block at the top of PROMPTS.md                                             │ 10 min │
+├───┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼────────┤
+│ 9 │ promote the two new rules (geometry vs metaphor, intention vs rotation) from §4.12 into the main findings list │ 5 min  │
+└───┴────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴────────┘
+
+What I'd deliberately not do
+
+- Generalise composite_legs.py into a limb framework — it's hardwired to two legs and a red-ring contour. Only worth it if drawn limbs get used again; one more use doesn't justify
+  an abstraction.
+- Make the bulb family F — it's a character sheet, not part of the figure set; adding it would blur what A–E means.
+- More cfg sweeps — five families settled it: cfg 1 default, cfg 2 only for D.
+- More twist attempts — the intent wording fixed it; further iterations are taste, not measurement.
+
+First three I'd do: sheet.py, the sidecar hash, then tests 4 and 6 together in one run (weave on the sack, skirt on the bulb) since they're independent and both finish in under a
+minute.

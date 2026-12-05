@@ -16,6 +16,16 @@ Download the repository and open [index.html](index.html) in a browser. Choose *
 
 ## How the drawings developed
 
+The middle pose in the first pencil sheet stood taller than the resting sack. In the revision it drops to roughly two-thirds of the standing height and spreads across the floor. The puddle drawing then gives the reach a target. In the ink study, the gap above the water still reads with the cloth panels left blank.
+
+| First pencil sheet | Revised pencil sheet |
+| --- | --- |
+| [![First pencil sheet with a tall middle pose](art/pencil-first.png)](art/pencil-first.png) | [![Revised sheet showing the lower flinch and the lifted rear corner](art/pencil-revised.png)](art/pencil-revised.png) |
+
+| Testing the puddle | Four poses in brush ink |
+| --- | --- |
+| [![A lower cloth corner hovers above the puddle](art/pencil-puddle.png)](art/pencil-puddle.png) | [![Four faceless flour sack poses in black brush ink](art/ink-gestures.png)](art/ink-gestures.png) |
+
 - [Construction, pose critiques, and brush decisions](notes/drawing-study.md)
 - [Full generation prompts for all four image passes](notes/generation-prompts.md)
 - [Earlier prompt experiments and reusable prompts](notes/prompt-notebook.md)
